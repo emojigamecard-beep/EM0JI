@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-MOJI — Game Kata Hiragana</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Fredoka+One&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a1a;
+  --surface:#12122a;
+  --surface2:#1a1a38;
+  --accent:#ff3fa4;
+  --accent2:#00e5ff;
+  --accent3:#ffe600;
+  --accent4:#7c3aed;
+  --text:#f0f0ff;
+  --text2:#9090c0;
+  --correct:#00ff88;
+  --wrong:#ff4444;
+  --border:#2a2a5a;
+  --glow-pink:0 0 20px #ff3fa460;
+  --glow-blue:0 0 20px #00e5ff60;
+  --glow-green:0 0 20px #00ff8860;
+  --radius:12px;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Fredoka One',sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+#app{width:100%;max-width:820px;height:100vh;display:flex;flex-direction:column;overflow:hidden;padding:0 12px}
+
+/* === HEADER === */
+.header{display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px;flex-shrink:0}
+.logo{font-size:28px;letter-spacing:2px;color:var(--accent);text-shadow:var(--glow-pink);display:flex;align-items:center;gap:8px}
+.logo span{color:var(--accent2);text-shadow:var(--glow-blue)}
+.header-stats{display:flex;gap:12px;align-items:center}
+.stat-pill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 14px;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--text2)}
+.stat-pill b{color:var(--accent3);font-size:15px}
+
+/* === SCREEN BASE === */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+
+/* === HOME === */
+#home{align-items:center;justify-content:center;gap:20px;text-align:center}
+.home-title{font-size:56px;color:var(--accent);text-shadow:var(--glow-pink),0 0 60px #ff3fa4;letter-spacing:4px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{text-shadow:var(--glow-pink),0 0 60px #ff3fa4}50%{text-shadow:0 0 30px #ff3fa4,0 0 80px #ff3fa480}}
+.home-sub{font-size:18px;color:var(--accent2);letter-spacing:2px}
+.home-jp{font-family:'Noto Sans JP',sans-serif;font-size:14px;color:var(--text2);margin-top:-10px}
+.btn-group{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.btn{padding:14px 32px;border-radius:var(--radius);border:none;font-family:'Fredoka One',sans-serif;font-size:16px;cursor:pointer;transition:all .2s;letter-spacing:1px;position:relative;overflow:hidden}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:var(--glow-pink)}
+.btn-primary:hover{background:#ff5cb8;transform:translateY(-2px);box-shadow:0 0 30px #ff3fa4}
+.btn-secondary{background:transparent;color:var(--accent2);border:2px solid var(--accent2);box-shadow:var(--glow-blue)}
+.btn-secondary:hover{background:rgba(0,229,255,.1);transform:translateY(-2px)}
+.btn-tensai{background:var(--accent3);color:#0a0a1a;box-shadow:0 0 20px #ffe60060}
+.btn-tensai:hover{transform:translateY(-2px);box-shadow:0 0 30px #ffe600}
+.history-preview{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;width:100%;max-width:480px;max-height:160px;overflow-y:auto}
+.history-preview h3{font-size:14px;color:var(--text2);margin-bottom:8px;letter-spacing:1px}
+.history-list{display:flex;flex-wrap:wrap;gap:6px}
+.history-word{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 12px;font-size:13px;display:flex;gap:6px;align-items:center}
+.history-word .jp{font-family:'Noto Sans JP',sans-serif;color:var(--accent2)}
+.history-word .meaning{color:var(--text2);font-size:11px}
+
+/* === MODE SELECT (TENSAI) === */
+#mode-select{align-items:center;justify-content:center;gap:20px}
+.mode-title{font-size:28px;color:var(--accent3);text-align:center}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:520px}
+.theme-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:20px 14px;text-align:center;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:8px}
+.theme-card:hover{border-color:var(--accent3);transform:scale(1.03);box-shadow:0 0 20px #ffe60040}
+.theme-card.selected{border-color:var(--accent3);background:rgba(255,230,0,.08);box-shadow:0 0 20px #ffe60040}
+.theme-icon{font-size:32px}
+.theme-name{font-size:15px;color:var(--text)}
+.theme-count{font-size:11px;color:var(--text2)}
+
+/* === GAME === */
+#game{padding:6px 0}
+.game-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-shrink:0}
+.timer-bar-wrap{flex:1;height:12px;background:var(--surface2);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+#timer-bar{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:6px;transition:width .5s linear}
+.timer-num{font-size:22px;color:var(--accent3);min-width:44px;text-align:right}
+.score-display{font-size:22px;color:var(--accent);text-align:right}
+.streak-badge{background:var(--accent4);border-radius:20px;padding:2px 12px;font-size:13px;color:#fff;display:flex;align-items:center;gap:4px}
+.btn-back-game{background:transparent;border:1.5px solid var(--border);color:var(--text2);border-radius:8px;padding:4px 10px;font-family:'Fredoka One',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;flex-shrink:0}
+.btn-back-game:hover{border-color:var(--wrong);color:var(--wrong)}
+
+/* Word slots */
+.word-area{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:8px;flex-shrink:0}
+.current-word{display:flex;gap:6px;min-height:60px;align-items:center;justify-content:center;flex-wrap:wrap}
+.slot{width:52px;height:52px;background:var(--surface2);border:2px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans JP',sans-serif;font-size:24px;cursor:pointer;transition:all .15s;position:relative}
+.slot:hover{border-color:var(--accent);transform:scale(1.05)}
+.slot.filled{border-color:var(--accent2);background:rgba(0,229,255,.08);box-shadow:var(--glow-blue)}
+.slot.correct-anim{border-color:var(--correct)!important;background:rgba(0,255,136,.15)!important;animation:correctPop .4s ease}
+.slot.wrong-anim{border-color:var(--wrong)!important;background:rgba(255,68,68,.15)!important;animation:shake .3s ease}
+@keyframes correctPop{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.verify-result{font-size:13px;min-height:20px;text-align:center;letter-spacing:1px;transition:all .3s}
+.verify-result.ok{color:var(--correct);text-shadow:var(--glow-green)}
+.verify-result.fail{color:var(--wrong)}
+
+/* Hiragana pool — grouped */
+.pool-label{font-size:11px;color:var(--text2);text-align:center;letter-spacing:2px;margin-bottom:4px;flex-shrink:0}
+.hiragana-pool{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow-y:auto;flex:1}
+.vowel-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vowel-label{font-size:10px;color:var(--accent3);min-width:18px;text-align:center;font-family:'Noto Sans JP',sans-serif;flex-shrink:0;opacity:.8}
+.vowel-chars{display:flex;gap:6px;flex-wrap:wrap}
+/* tensai pool (flat) */
+.hiragana-pool.flat-pool{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
+.hira-btn{width:46px;height:46px;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;font-family:'Noto Sans JP',sans-serif;font-size:22px;color:var(--text);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;position:relative}
+.hira-btn:hover:not(.used){border-color:var(--accent);color:var(--accent);transform:scale(1.08);box-shadow:0 0 12px #ff3fa440}
+.hira-btn:active:not(.used){transform:scale(.95)}
+.hira-btn.used{opacity:.25;pointer-events:none;filter:grayscale(1)}
+.hira-btn.in-word{border-color:var(--accent2);color:var(--accent2);background:rgba(0,229,255,.08)}
+.hira-btn.hint-revealed{border-color:var(--accent3)!important;color:var(--accent3)!important;background:rgba(255,230,0,.1)!important;box-shadow:0 0 10px #ffe60060!important}
+
+/* Action buttons */
+.action-row{display:flex;gap:8px;margin-top:8px;flex-shrink:0;justify-content:center;flex-wrap:wrap}
+.btn-action{padding:10px 18px;border-radius:var(--radius);border:none;font-family:'Fredoka One',sans-serif;font-size:14px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.btn-clear{background:transparent;border:1.5px solid var(--border);color:var(--text2)}
+.btn-clear:hover{border-color:var(--wrong);color:var(--wrong)}
+.btn-submit{background:var(--accent);color:#fff;box-shadow:var(--glow-pink);padding:10px 26px}
+.btn-submit:hover{background:#ff5cb8;transform:translateY(-2px)}
+.btn-pass{background:transparent;border:1.5px solid var(--accent4);color:var(--accent4)}
+.btn-pass:hover{background:rgba(124,58,237,.15);transform:translateY(-1px)}
+.btn-hint{background:rgba(255,230,0,.12);border:1.5px solid var(--accent3);color:var(--accent3);position:relative}
+.btn-hint:hover:not(:disabled){background:rgba(255,230,0,.2);transform:translateY(-1px)}
+.btn-hint:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.5)}
+
+/* TENSAI mode session info */
+.session-info{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 16px;text-align:center;font-size:13px;color:var(--text2);flex-shrink:0;margin-bottom:4px}
+.session-info b{color:var(--accent3)}
+
+/* === RESULT === */
+#result{align-items:center;justify-content:center;gap:16px;text-align:center}
+.result-title{font-size:40px;color:var(--accent3);text-shadow:0 0 20px #ffe600}
+.result-score-big{font-size:64px;color:var(--accent);text-shadow:var(--glow-pink)}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:420px}
+.result-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.result-stat-num{font-size:28px;color:var(--accent2)}
+.result-stat-label{font-size:11px;color:var(--text2);letter-spacing:1px}
+.result-words{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;width:100%;max-width:480px;max-height:140px;overflow-y:auto}
+.result-words h3{font-size:13px;color:var(--text2);margin-bottom:8px}
+
+/* === EFFECTS === */
+.toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);font-size:32px;font-weight:900;pointer-events:none;z-index:99;opacity:0;transition:all .3s;text-shadow:var(--glow-pink)}
+.toast.show{opacity:1;transform:translateX(-50%) scale(1.1)}
+.combo-burst{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);font-size:22px;color:var(--accent3);text-shadow:0 0 20px #ffe600;pointer-events:none;opacity:0;z-index:100}
+.combo-burst.show{animation:burstUp .8s ease forwards}
+@keyframes burstUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}100%{opacity:0;transform:translate(-50%,-150%) scale(1.2)}}
+
+/* Confirm overlay */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:200;display:none}
+.confirm-overlay.show{display:flex}
+.confirm-box{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:28px 32px;text-align:center;max-width:300px;display:flex;flex-direction:column;gap:16px}
+.confirm-box h2{color:var(--accent3);font-size:20px}
+.confirm-box p{color:var(--text2);font-size:14px}
+.confirm-btns{display:flex;gap:10px;justify-content:center}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="logo">E-<span>MOJI</span> <span style="font-size:14px;color:var(--text2);font-family:'Noto Sans JP'">絵文字</span></div>
+    <div class="header-stats">
+      <div class="stat-pill">🏆 Best: <b id="hdr-best">0</b></div>
+      <div class="stat-pill">📝 Total: <b id="hdr-total">0</b></div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="home" class="screen active">
+    <div class="home-title">E-MOJI</div>
+    <div class="home-sub">GAME KATA HIRAGANA</div>
+    <div class="home-jp">ひらがなで ことばを つくろう！</div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="startFreePlay()">⚡ Mode Bebas</button>
+      <button class="btn btn-tensai" onclick="showModeSelect()">🎯 Mode Tensai</button>
+    </div>
+    <div class="history-preview" id="home-history">
+      <h3>📚 RIWAYAT KATA</h3>
+      <div class="history-list" id="home-history-list"><span style="color:var(--text2);font-size:13px">Belum ada kata. Mulai bermain!</span></div>
+    </div>
+  </div>
+
+  <!-- MODE SELECT -->
+  <div id="mode-select" class="screen">
+    <div class="mode-title">🎯 PILIH TEMA</div>
+    <div class="theme-grid" id="theme-grid"></div>
+    <div class="btn-group" style="margin-top:10px">
+      <button class="btn btn-primary" id="start-tensai-btn" onclick="startTensai()" disabled>▶ MULAI TENSAI</button>
+      <button class="btn btn-secondary" onclick="showScreen('home')">← Kembali</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game" class="screen">
+    <div class="game-top">
+      <button class="btn-back-game" onclick="confirmBackToHome()">← Keluar</button>
+      <div class="streak-badge" id="streak-badge">🔥 0×</div>
+      <div class="timer-bar-wrap"><div id="timer-bar" style="width:100%"></div></div>
+      <div class="timer-num" id="timer-num">60</div>
+      <div class="score-display" id="score-display">0</div>
+    </div>
+    <div class="session-info" id="session-info" style="display:none"></div>
+    <div class="word-area">
+      <div class="current-word" id="current-word"></div>
+      <div class="verify-result" id="verify-result"></div>
+    </div>
+    <div class="pool-label">KLIK HURUF UNTUK MENYUSUN KATA</div>
+    <div class="hiragana-pool" id="hiragana-pool"></div>
+    <div class="action-row">
+      <button class="btn-action btn-clear" onclick="clearWord()">✕ Hapus</button>
+      <button class="btn-action btn-submit" onclick="submitWord()">✓ Cek Kata</button>
+      <button class="btn-action btn-pass" id="btn-pass" style="display:none" onclick="passSession()">⏭ Lewati (-5 detik)</button>
+      <button class="btn-action btn-hint" id="btn-hint" style="display:none" onclick="useHint()">💡 Hint (-3 detik)</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="screen">
+    <div class="result-title" id="result-title">ゲームオーバー！</div>
+    <div class="result-score-big" id="result-score-big">0</div>
+    <div class="result-grid">
+      <div class="result-stat"><div class="result-stat-num" id="rs-correct">0</div><div class="result-stat-label">KATA BENAR</div></div>
+      <div class="result-stat"><div class="result-stat-num" id="rs-streak">0</div><div class="result-stat-label">STREAK TERBAIK</div></div>
+      <div class="result-stat"><div class="result-stat-num" id="rs-session">0</div><div class="result-stat-label">SESI SELESAI</div></div>
+    </div>
+    <div class="result-words">
+      <h3>📝 KATA YANG BERHASIL DIBENTUK</h3>
+      <div class="history-list" id="result-words-list"></div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="playAgain()">🔄 Main Lagi</button>
+      <button class="btn btn-secondary" onclick="showScreen('home')">🏠 Beranda</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm overlay -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h2>Keluar Permainan?</h2>
+    <p>Progres dan skor kamu akan hilang.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-primary" onclick="doBackToHome()">Ya, Keluar</button>
+      <button class="btn btn-secondary" onclick="closeConfirm()">Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="combo-burst" id="combo-burst"></div>
+
+<script>
+// ======= HIRAGANA SET — grouped by vowel =======
+const HIRAGANA_GROUPS = [
+  { label:'あ', chars:['あ','か','さ','た','な','は','ま','や','ら','わ','が','ざ','だ','ば','ぱ'] },
+  { label:'い', chars:['い','き','し','ち','に','ひ','み','り','ぎ','じ','ぢ','び','ぴ'] },
+  { label:'う', chars:['う','く','す','つ','ぬ','ふ','む','ゆ','る','ぐ','ず','づ','ぶ','ぷ'] },
+  { label:'え', chars:['え','け','せ','て','ね','へ','め','れ','げ','ぜ','で','べ','ぺ'] },
+  { label:'お', chars:['お','こ','そ','と','の','ほ','も','よ','ろ','を','ご','ぞ','ど','ぼ','ぽ','ん'] },
+];
+const ALL_HIRAGANA = HIRAGANA_GROUPS.flatMap(g => g.chars);
+
+// ======= WORD DATABASE (N5–N3) =======
+const WORD_DB = {
+  free: [
+    // ===== N5 =====
+    // 2 huruf
+    {w:'あい',m:'cinta',t:'free'},{w:'かわ',m:'sungai',t:'free'},{w:'やま',m:'gunung',t:'free'},
+    {w:'うみ',m:'laut',t:'free'},{w:'そら',m:'langit',t:'free'},{w:'かさ',m:'payung',t:'free'},
+    {w:'かぎ',m:'kunci',t:'free'},{w:'くも',m:'awan/laba-laba',t:'free'},
+    {w:'いぬ',m:'anjing',t:'free'},{w:'ねこ',m:'kucing',t:'free'},{w:'さる',m:'kera',t:'free'},
+    {w:'はな',m:'bunga/hidung',t:'free'},{w:'ほし',m:'bintang',t:'free'},{w:'にく',m:'daging',t:'free'},
+    {w:'もも',m:'persik',t:'free'},{w:'なし',m:'pir',t:'free'},{w:'かき',m:'kesemek',t:'free'},
+    {w:'みず',m:'air',t:'free'},{w:'かぜ',m:'angin/flu',t:'free'},{w:'かみ',m:'kertas/rambut',t:'free'},
+    {w:'まち',m:'kota',t:'free'},{w:'みち',m:'jalan',t:'free'},{w:'てら',m:'kuil',t:'free'},
+    {w:'しま',m:'pulau',t:'free'},{w:'もり',m:'hutan',t:'free'},{w:'いし',m:'batu',t:'free'},
+    {w:'つき',m:'bulan',t:'free'},{w:'ほん',m:'buku',t:'free'},{w:'いま',m:'sekarang',t:'free'},
+    {w:'めん',m:'mie/wajah',t:'free'},{w:'ふゆ',m:'musim dingin',t:'free'},{w:'なつ',m:'musim panas',t:'free'},
+    {w:'はる',m:'musim semi',t:'free'},{w:'あき',m:'musim gugur',t:'free'},{w:'あめ',m:'hujan/permen',t:'free'},
+    {w:'ゆき',m:'salju',t:'free'},{w:'にじ',m:'pelangi',t:'free'},{w:'かお',m:'wajah',t:'free'},
+    {w:'てあし',m:'tangan dan kaki',t:'free'},{w:'め',m:'mata',t:'free'},{w:'みみ',m:'telinga',t:'free'},
+    {w:'はな',m:'hidung',t:'free'},{w:'くち',m:'mulut',t:'free'},{w:'むね',m:'dada',t:'free'},
+    {w:'せ',m:'punggung/tinggi',t:'free'},{w:'ゆび',m:'jari',t:'free'},{w:'て',m:'tangan',t:'free'},
+    {w:'あし',m:'kaki',t:'free'},{w:'あたま',m:'kepala',t:'free'},{w:'のど',m:'tenggorokan',t:'free'},
+    {w:'おなか',m:'perut',t:'free'},{w:'こし',m:'pinggang',t:'free'},
+    // 3+ huruf N5
+    {w:'さくら',m:'bunga sakura',t:'free'},{w:'やさい',m:'sayuran',t:'free'},
+    {w:'たまご',m:'telur',t:'free'},{w:'さかな',m:'ikan',t:'free'},
+    {w:'りんご',m:'apel',t:'free'},{w:'みかん',m:'jeruk mandarin',t:'free'},
+    {w:'ひとり',m:'sendirian',t:'free'},{w:'ふたり',m:'dua orang',t:'free'},
+    {w:'こころ',m:'hati/jiwa',t:'free'},{w:'からだ',m:'tubuh',t:'free'},
+    {w:'あなた',m:'kamu',t:'free'},{w:'わたし',m:'saya',t:'free'},
+    {w:'ともだち',m:'teman',t:'free'},{w:'がっこう',m:'sekolah',t:'free'},
+    {w:'でんわ',m:'telepon',t:'free'},{w:'おかし',m:'kue/permen',t:'free'},
+    {w:'むすめ',m:'anak perempuan',t:'free'},{w:'むすこ',m:'anak laki-laki',t:'free'},
+    {w:'ごはん',m:'nasi/makan',t:'free'},{w:'きょう',m:'hari ini',t:'free'},
+    {w:'あした',m:'besok',t:'free'},{w:'きのう',m:'kemarin',t:'free'},
+    {w:'まいにち',m:'setiap hari',t:'free'},{w:'ことし',m:'tahun ini',t:'free'},
+    {w:'あとで',m:'nanti',t:'free'},{w:'おかあさん',m:'ibu',t:'free'},
+    {w:'おとうさん',m:'ayah',t:'free'},{w:'おにいさん',m:'kakak laki-laki',t:'free'},
+    {w:'おねえさん',m:'kakak perempuan',t:'free'},{w:'おとうと',m:'adik laki-laki',t:'free'},
+    {w:'いもうと',m:'adik perempuan',t:'free'},{w:'かぞく',m:'keluarga',t:'free'},
+    {w:'せんせい',m:'guru',t:'free'},{w:'がくせい',m:'pelajar',t:'free'},
+    {w:'でんしゃ',m:'kereta listrik',t:'free'},{w:'じてんしゃ',m:'sepeda',t:'free'},
+    {w:'くるま',m:'mobil',t:'free'},{w:'ひこうき',m:'pesawat',t:'free'},
+    {w:'えき',m:'stasiun',t:'free'},{w:'こうえん',m:'taman',t:'free'},
+    {w:'びょういん',m:'rumah sakit',t:'free'},{w:'ゆうびんきょく',m:'kantor pos',t:'free'},
+    {w:'としょかん',m:'perpustakaan',t:'free'},{w:'ぎんこう',m:'bank',t:'free'},
+    {w:'みせ',m:'toko',t:'free'},{w:'いちば',m:'pasar',t:'free'},
+    // Adjektif N5
+    {w:'たのしい',m:'menyenangkan',t:'free'},{w:'おもしろい',m:'menarik/lucu',t:'free'},
+    {w:'むずかしい',m:'sulit',t:'free'},{w:'やさしい',m:'baik hati/mudah',t:'free'},
+    {w:'うつくしい',m:'cantik/indah',t:'free'},{w:'あかるい',m:'cerah/ceria',t:'free'},
+    {w:'くらい',m:'gelap/kira-kira',t:'free'},{w:'ちかい',m:'dekat',t:'free'},
+    {w:'とおい',m:'jauh',t:'free'},{w:'おいしい',m:'enak',t:'free'},
+    {w:'まずい',m:'tidak enak',t:'free'},{w:'たかい',m:'mahal/tinggi',t:'free'},
+    {w:'やすい',m:'murah',t:'free'},{w:'おおきい',m:'besar',t:'free'},
+    {w:'ちいさい',m:'kecil',t:'free'},{w:'はやい',m:'cepat/awal',t:'free'},
+    {w:'おそい',m:'lambat/terlambat',t:'free'},{w:'あたらしい',m:'baru',t:'free'},
+    {w:'ふるい',m:'lama/tua',t:'free'},{w:'いい',m:'baik',t:'free'},
+    {w:'わるい',m:'buruk',t:'free'},{w:'すごい',m:'luar biasa',t:'free'},
+    {w:'こわい',m:'menakutkan',t:'free'},{w:'さびしい',m:'kesepian',t:'free'},
+    {w:'うれしい',m:'senang/gembira',t:'free'},{w:'かなしい',m:'sedih',t:'free'},
+    {w:'いそがしい',m:'sibuk',t:'free'},{w:'あぶない',m:'berbahaya',t:'free'},
+    {w:'かわいい',m:'imut/lucu',t:'free'},{w:'きれい',m:'cantik/bersih',t:'free'},
+    {w:'しずか',m:'tenang/sunyi',t:'free'},{w:'にぎやか',m:'ramai/meriah',t:'free'},
+    {w:'げんき',m:'sehat/bersemangat',t:'free'},{w:'ひま',m:'senggang/bosan',t:'free'},
+    {w:'じょうず',m:'mahir',t:'free'},{w:'へた',m:'tidak mahir',t:'free'},
+    {w:'すき',m:'suka',t:'free'},{w:'きらい',m:'tidak suka',t:'free'},
+    // Kata kerja N5
+    {w:'たべる',m:'makan',t:'free'},{w:'のむ',m:'minum',t:'free'},{w:'みる',m:'melihat',t:'free'},
+    {w:'きく',m:'mendengar/bertanya',t:'free'},{w:'いく',m:'pergi',t:'free'},{w:'くる',m:'datang',t:'free'},
+    {w:'かえる',m:'pulang/katak',t:'free'},{w:'ねる',m:'tidur',t:'free'},{w:'おきる',m:'bangun',t:'free'},
+    {w:'はしる',m:'berlari',t:'free'},{w:'あるく',m:'berjalan',t:'free'},
+    {w:'よむ',m:'membaca',t:'free'},{w:'かく',m:'menulis/menggambar',t:'free'},
+    {w:'はなす',m:'berbicara',t:'free'},{w:'かう',m:'membeli',t:'free'},
+    {w:'うる',m:'menjual',t:'free'},{w:'もつ',m:'membawa/memegang',t:'free'},
+    {w:'あげる',m:'memberi',t:'free'},{w:'もらう',m:'menerima',t:'free'},
+    {w:'おくる',m:'mengirim',t:'free'},{w:'もどる',m:'kembali',t:'free'},
+    {w:'はじまる',m:'dimulai',t:'free'},{w:'おわる',m:'berakhir',t:'free'},
+    {w:'なる',m:'menjadi',t:'free'},{w:'できる',m:'bisa/selesai',t:'free'},
+    {w:'わかる',m:'mengerti',t:'free'},{w:'しる',m:'mengetahui',t:'free'},
+    {w:'おぼえる',m:'mengingat/menghafal',t:'free'},{w:'わすれる',m:'melupakan',t:'free'},
+    {w:'おしえる',m:'mengajar/memberitahu',t:'free'},{w:'きめる',m:'memutuskan',t:'free'},
+    {w:'のる',m:'menaiki',t:'free'},{w:'おりる',m:'turun',t:'free'},{w:'すむ',m:'tinggal',t:'free'},
+    {w:'あそぶ',m:'bermain',t:'free'},{w:'はたらく',m:'bekerja',t:'free'},
+    {w:'まつ',m:'menunggu',t:'free'},{w:'さがす',m:'mencari',t:'free'},
+    {w:'みつける',m:'menemukan',t:'free'},{w:'かんがえる',m:'berpikir',t:'free'},
+    {w:'いう',m:'berkata',t:'free'},{w:'きる',m:'memotong/memakai',t:'free'},
+    {w:'ぬぐ',m:'melepas pakaian',t:'free'},{w:'だす',m:'mengeluarkan',t:'free'},
+    {w:'いれる',m:'memasukkan',t:'free'},{w:'あける',m:'membuka',t:'free'},
+    {w:'しめる',m:'menutup',t:'free'},{w:'つける',m:'menyalakan',t:'free'},
+    {w:'けす',m:'mematikan/menghapus',t:'free'},{w:'おす',m:'mendorong',t:'free'},
+    {w:'ひく',m:'menarik/memetik',t:'free'},{w:'かける',m:'menelepon/menggantung',t:'free'},
+
+    // ===== N4 =====
+    {w:'むずかしい',m:'sulit',t:'free'},{w:'もったいない',m:'sayang/pemborosan',t:'free'},
+    {w:'なつかしい',m:'nostalgia',t:'free'},{w:'はずかしい',m:'malu',t:'free'},
+    {w:'さびしい',m:'kesepian',t:'free'},{w:'ねむい',m:'mengantuk',t:'free'},
+    {w:'かゆい',m:'gatal',t:'free'},{w:'いたい',m:'sakit',t:'free'},
+    {w:'つよい',m:'kuat',t:'free'},{w:'よわい',m:'lemah',t:'free'},
+    {w:'かるい',m:'ringan',t:'free'},{w:'おもい',m:'berat',t:'free'},
+    {w:'かたい',m:'keras',t:'free'},{w:'やわらかい',m:'lembut',t:'free'},
+    {w:'あつい',m:'panas/tebal',t:'free'},{w:'さむい',m:'dingin (udara)',t:'free'},
+    {w:'つめたい',m:'dingin (benda)',t:'free'},{w:'ぬるい',m:'hangat-hangat kuku',t:'free'},
+    {w:'まるい',m:'bulat',t:'free'},{w:'しかくい',m:'persegi',t:'free'},
+    {w:'ながい',m:'panjang',t:'free'},{w:'みじかい',m:'pendek',t:'free'},
+    {w:'ひろい',m:'luas',t:'free'},{w:'せまい',m:'sempit',t:'free'},
+    {w:'ふかい',m:'dalam',t:'free'},{w:'あさい',m:'dangkal',t:'free'},
+    {w:'やかましい',m:'berisik',t:'free'},{w:'うるさい',m:'berisik/menyebalkan',t:'free'},
+    {w:'かしこい',m:'cerdas',t:'free'},{w:'おろかな',m:'bodoh',t:'free'},
+    // N4 nouns
+    {w:'せいかつ',m:'kehidupan sehari-hari',t:'free'},{w:'しごと',m:'pekerjaan',t:'free'},
+    {w:'かいしゃ',m:'perusahaan',t:'free'},{w:'かいぎ',m:'rapat',t:'free'},
+    {w:'しゅうまつ',m:'akhir pekan',t:'free'},{w:'やすみ',m:'istirahat/libur',t:'free'},
+    {w:'りょこう',m:'perjalanan/wisata',t:'free'},{w:'おみやげ',m:'oleh-oleh',t:'free'},
+    {w:'しゅみ',m:'hobi',t:'free'},{w:'おんがく',m:'musik',t:'free'},
+    {w:'えいが',m:'film',t:'free'},{w:'しゃしん',m:'foto',t:'free'},
+    {w:'ざっし',m:'majalah',t:'free'},{w:'しんぶん',m:'koran',t:'free'},
+    {w:'てがみ',m:'surat',t:'free'},{w:'にっき',m:'buku harian',t:'free'},
+    {w:'きもち',m:'perasaan',t:'free'},{w:'きぶん',m:'suasana hati',t:'free'},
+    {w:'かんじ',m:'huruf kanji',t:'free'},{w:'ひらがな',m:'hiragana',t:'free'},
+    {w:'にほんご',m:'bahasa Jepang',t:'free'},{w:'えいご',m:'bahasa Inggris',t:'free'},
+    {w:'りゆう',m:'alasan',t:'free'},{w:'もんだい',m:'masalah/soal',t:'free'},
+    {w:'こたえ',m:'jawaban',t:'free'},{w:'しつもん',m:'pertanyaan',t:'free'},
+    {w:'じかん',m:'waktu',t:'free'},{w:'ふつか',m:'dua hari/tanggal 2',t:'free'},
+    {w:'みっか',m:'tiga hari/tanggal 3',t:'free'},{w:'よっか',m:'empat hari/tanggal 4',t:'free'},
+    {w:'いつか',m:'lima hari/tanggal 5',t:'free'},{w:'むいか',m:'enam hari/tanggal 6',t:'free'},
+    {w:'なのか',m:'tujuh hari/tanggal 7',t:'free'},{w:'ようか',m:'delapan hari/tanggal 8',t:'free'},
+    {w:'ここのか',m:'sembilan hari/tanggal 9',t:'free'},{w:'とおか',m:'sepuluh hari/tanggal 10',t:'free'},
+    {w:'せんしゅう',m:'minggu lalu',t:'free'},{w:'らいしゅう',m:'minggu depan',t:'free'},
+    {w:'せんげつ',m:'bulan lalu',t:'free'},{w:'らいげつ',m:'bulan depan',t:'free'},
+    {w:'らいねん',m:'tahun depan',t:'free'},{w:'こんしゅう',m:'minggu ini',t:'free'},
+    {w:'きのう',m:'kemarin',t:'free'},{w:'おととい',m:'dua hari lalu',t:'free'},
+    {w:'あさって',m:'lusa',t:'free'},{w:'ゆうべ',m:'tadi malam',t:'free'},
+    // N4 verbs
+    {w:'でかける',m:'keluar/pergi',t:'free'},{w:'かんがえる',m:'berpikir',t:'free'},
+    {w:'なおす',m:'memperbaiki',t:'free'},{w:'こわす',m:'merusak',t:'free'},
+    {w:'つくる',m:'membuat',t:'free'},{w:'えらぶ',m:'memilih',t:'free'},
+    {w:'くらべる',m:'membandingkan',t:'free'},{w:'かわる',m:'berubah',t:'free'},
+    {w:'かえる',m:'mengganti',t:'free'},{w:'そだてる',m:'membesarkan',t:'free'},
+    {w:'そだつ',m:'tumbuh',t:'free'},{w:'みがく',m:'menggosok/mengkilapkan',t:'free'},
+    {w:'ならう',m:'belajar/mengikuti',t:'free'},{w:'おしえる',m:'mengajar',t:'free'},
+    {w:'やめる',m:'berhenti/keluar',t:'free'},{w:'はじめる',m:'memulai',t:'free'},
+    {w:'つかう',m:'menggunakan',t:'free'},{w:'あう',m:'bertemu',t:'free'},
+    {w:'わかれる',m:'berpisah',t:'free'},{w:'けっこんする',m:'menikah',t:'free'},
+    {w:'りこんする',m:'bercerai',t:'free'},{w:'そつぎょうする',m:'lulus',t:'free'},
+    {w:'にゅうがくする',m:'masuk sekolah',t:'free'},{w:'しゅっぱつする',m:'berangkat',t:'free'},
+    {w:'とうちゃくする',m:'tiba',t:'free'},{w:'でんわする',m:'menelepon',t:'free'},
+    {w:'りょこうする',m:'bepergian',t:'free'},{w:'べんきょうする',m:'belajar',t:'free'},
+    {w:'れんしゅうする',m:'berlatih',t:'free'},{w:'そうじする',m:'membersihkan',t:'free'},
+    {w:'せんたくする',m:'mencuci pakaian',t:'free'},{w:'りょうりする',m:'memasak',t:'free'},
+    {w:'さんぽする',m:'berjalan-jalan',t:'free'},{w:'うんどうする',m:'berolahraga',t:'free'},
+
+    // ===== N3 =====
+    // N3 adjectives
+    {w:'めずらしい',m:'langka/jarang',t:'free'},{w:'くわしい',m:'rinci/paham',t:'free'},
+    {w:'ふさわしい',m:'sesuai/layak',t:'free'},{w:'すばらしい',m:'luar biasa/menakjubkan',t:'free'},
+    {w:'おそろしい',m:'mengerikan',t:'free'},{w:'なやましい',m:'membingungkan',t:'free'},
+    {w:'よろしい',m:'baik (formal)',t:'free'},{w:'ただしい',m:'benar/tepat',t:'free'},
+    {w:'ひどい',m:'parah/kejam',t:'free'},{w:'おかしい',m:'aneh/lucu',t:'free'},
+    {w:'まぶしい',m:'silau',t:'free'},{w:'にくい',m:'sulit dilakukan',t:'free'},
+    {w:'やすい',m:'mudah dilakukan',t:'free'},{w:'そうぞうしい',m:'ribut/gaduh',t:'free'},
+    {w:'なつかしい',m:'nostalgis/merindukan',t:'free'},{w:'むなしい',m:'kosong/hampa',t:'free'},
+    // N3 nouns
+    {w:'きかい',m:'mesin/kesempatan',t:'free'},{w:'せいじ',m:'politik',t:'free'},
+    {w:'けいざい',m:'ekonomi',t:'free'},{w:'しゃかい',m:'masyarakat/sosial',t:'free'},
+    {w:'かんきょう',m:'lingkungan',t:'free'},{w:'しぜん',m:'alam/alami',t:'free'},
+    {w:'ぶんか',m:'budaya',t:'free'},{w:'れきし',m:'sejarah',t:'free'},
+    {w:'でんとう',m:'tradisi',t:'free'},{w:'しんぽ',m:'kemajuan',t:'free'},
+    {w:'ぎじゅつ',m:'teknologi/teknik',t:'free'},{w:'けんきゅう',m:'penelitian',t:'free'},
+    {w:'かがく',m:'ilmu pengetahuan',t:'free'},{w:'いがく',m:'ilmu kedokteran',t:'free'},
+    {w:'ほうりつ',m:'hukum',t:'free'},{w:'けいさつ',m:'polisi',t:'free'},
+    {w:'せいふ',m:'pemerintah',t:'free'},{w:'ぐんたい',m:'militer',t:'free'},
+    {w:'せんそう',m:'perang',t:'free'},{w:'へいわ',m:'kedamaian',t:'free'},
+    {w:'じゆう',m:'kebebasan',t:'free'},{w:'びょうどう',m:'kesetaraan',t:'free'},
+    {w:'こうふく',m:'kebahagiaan',t:'free'},{w:'せいこう',m:'kesuksesan',t:'free'},
+    {w:'しっぱい',m:'kegagalan',t:'free'},{w:'けいけん',m:'pengalaman',t:'free'},
+    {w:'きおく',m:'ingatan/kenangan',t:'free'},{w:'ゆめ',m:'mimpi',t:'free'},
+    {w:'もくひょう',m:'tujuan/target',t:'free'},{w:'けっか',m:'hasil/akibat',t:'free'},
+    {w:'げんいん',m:'penyebab',t:'free'},{w:'えいきょう',m:'pengaruh',t:'free'},
+    {w:'かんけい',m:'hubungan',t:'free'},{w:'じょうきょう',m:'situasi/kondisi',t:'free'},
+    {w:'もようす',m:'keadaan',t:'free'},{w:'わけ',m:'alasan/arti',t:'free'},
+    {w:'きっかけ',m:'pemicu/kesempatan',t:'free'},{w:'もくてき',m:'tujuan/sasaran',t:'free'},
+    {w:'ないよう',m:'isi/konten',t:'free'},{w:'たいど',m:'sikap',t:'free'},
+    {w:'はんのう',m:'reaksi/respons',t:'free'},{w:'いみ',m:'arti/makna',t:'free'},
+    {w:'ほうほう',m:'metode/cara',t:'free'},{w:'てじゅん',m:'prosedur/langkah',t:'free'},
+    // N3 verbs
+    {w:'きづく',m:'menyadari',t:'free'},{w:'あきらめる',m:'menyerah',t:'free'},
+    {w:'がんばる',m:'berusaha keras',t:'free'},{w:'なやむ',m:'bingung/khawatir',t:'free'},
+    {w:'こまる',m:'kesulitan/bingung',t:'free'},{w:'よろこぶ',m:'bergembira',t:'free'},
+    {w:'おどろく',m:'terkejut',t:'free'},{w:'かなしむ',m:'bersedih',t:'free'},
+    {w:'いかる',m:'marah',t:'free'},{w:'あきれる',m:'terkejut/heran negatif',t:'free'},
+    {w:'かつ',m:'menang',t:'free'},{w:'まける',m:'kalah',t:'free'},
+    {w:'みとめる',m:'mengakui',t:'free'},{w:'ことわる',m:'menolak',t:'free'},
+    {w:'さそう',m:'mengajak',t:'free'},{w:'あこがれる',m:'mengidolakan',t:'free'},
+    {w:'しんじる',m:'percaya',t:'free'},{w:'うたがう',m:'meragukan',t:'free'},
+    {w:'たずねる',m:'mengunjungi/bertanya',t:'free'},{w:'こたえる',m:'menjawab',t:'free'},
+    {w:'すすめる',m:'menyarankan',t:'free'},{w:'ことわる',m:'menolak',t:'free'},
+    {w:'みとめる',m:'mengakui/menyetujui',t:'free'},{w:'とめる',m:'menghentikan',t:'free'},
+    {w:'ためる',m:'menabung/mengumpulkan',t:'free'},{w:'もとめる',m:'mencari/menuntut',t:'free'},
+    {w:'えらぶ',m:'memilih',t:'free'},{w:'なおる',m:'sembuh/diperbaiki',t:'free'},
+    {w:'ふえる',m:'bertambah',t:'free'},{w:'へる',m:'berkurang',t:'free'},
+    {w:'つづける',m:'melanjutkan',t:'free'},{w:'つづく',m:'berlanjut',t:'free'},
+    {w:'かかる',m:'memakan waktu/biaya',t:'free'},{w:'すぎる',m:'terlalu/melewati',t:'free'},
+    // Extra vocabulary
+    {w:'むらさき',m:'ungu',t:'free'},{w:'きんぎょ',m:'ikan mas',t:'free'},
+    {w:'びじゅつかん',m:'museum seni',t:'free'},{w:'やきとり',m:'yakitori',t:'free'},
+    {w:'すみれ',m:'bunga violet',t:'free'},{w:'ひとつ',m:'satu (benda)',t:'free'},
+    {w:'ふたつ',m:'dua (benda)',t:'free'},{w:'みっつ',m:'tiga (benda)',t:'free'},
+    {w:'よっつ',m:'empat (benda)',t:'free'},{w:'いつつ',m:'lima (benda)',t:'free'},
+    {w:'むっつ',m:'enam (benda)',t:'free'},{w:'ななつ',m:'tujuh (benda)',t:'free'},
+    {w:'やっつ',m:'delapan (benda)',t:'free'},{w:'ここのつ',m:'sembilan (benda)',t:'free'},
+    {w:'とお',m:'sepuluh (benda)',t:'free'},
+  ]
+};
+
+// ======= THEMED WORD SETS =======
+const THEMES = [
+  {id:'alam',name:'Alam',icon:'🌿',words:[
+    {w:'やま',m:'gunung'},{w:'かわ',m:'sungai'},{w:'うみ',m:'laut'},{w:'そら',m:'langit'},{w:'もり',m:'hutan'},
+    {w:'しま',m:'pulau'},{w:'いし',m:'batu'},{w:'はな',m:'bunga'},{w:'くも',m:'awan'},
+    {w:'かぜ',m:'angin'},{w:'つき',m:'bulan'},{w:'ほし',m:'bintang'},{w:'ゆき',m:'salju'},{w:'あめ',m:'hujan'},
+    {w:'にじ',m:'pelangi'},{w:'みず',m:'air'},{w:'つち',m:'tanah'},{w:'かいがん',m:'pantai'},
+    {w:'たに',m:'lembah'},{w:'おか',m:'bukit'},{w:'いわ',m:'batu karang'},{w:'すな',m:'pasir'},{w:'みどり',m:'hijau'},
+    {w:'さくら',m:'bunga sakura'},{w:'たけ',m:'bambu'},{w:'くさ',m:'rumput'},{w:'はっぱ',m:'daun'},{w:'みき',m:'batang pohon'},
+    {w:'しぜん',m:'alam'},{w:'かんきょう',m:'lingkungan'},
+  ]},
+  {id:'hewan',name:'Hewan',icon:'🐾',words:[
+    {w:'いぬ',m:'anjing'},{w:'ねこ',m:'kucing'},{w:'とり',m:'burung'},{w:'さかな',m:'ikan'},{w:'うま',m:'kuda'},
+    {w:'うし',m:'sapi'},{w:'ぶた',m:'babi'},{w:'ひつじ',m:'domba'},{w:'やぎ',m:'kambing'},{w:'にわとり',m:'ayam'},
+    {w:'さる',m:'kera'},{w:'くま',m:'beruang'},{w:'きつね',m:'rubah'},{w:'おおかみ',m:'serigala'},{w:'ぞう',m:'gajah'},
+    {w:'きりん',m:'jerapah'},{w:'かば',m:'kuda nil'},
+    {w:'へび',m:'ular'},{w:'かめ',m:'kura-kura'},{w:'かえる',m:'katak'},{w:'むし',m:'serangga'},{w:'ちょう',m:'kupu-kupu'},
+    {w:'はち',m:'lebah'},{w:'あり',m:'semut'},{w:'きんぎょ',m:'ikan mas'},{w:'たこ',m:'gurita'},{w:'かに',m:'kepiting'},
+    {w:'うさぎ',m:'kelinci'},{w:'りす',m:'tupai'},{w:'とかげ',m:'kadal'},{w:'わし',m:'elang'},
+  ]},
+  {id:'tempat',name:'Tempat',icon:'🏙️',words:[
+    {w:'まち',m:'kota'},{w:'むら',m:'desa'},{w:'みち',m:'jalan'},{w:'てら',m:'kuil'},{w:'こうえん',m:'taman'},
+    {w:'えき',m:'stasiun'},{w:'びょういん',m:'rumah sakit'},{w:'ぎんこう',m:'bank'},{w:'がっこう',m:'sekolah'},{w:'にわ',m:'taman/kebun'},
+    {w:'うち',m:'rumah'},{w:'へや',m:'kamar'},{w:'みせ',m:'toko'},{w:'やおや',m:'toko sayur'},{w:'いちば',m:'pasar'},
+    {w:'ゆうびんきょく',m:'kantor pos'},{w:'こうばん',m:'pos polisi'},{w:'くうこう',m:'bandara'},{w:'みなと',m:'pelabuhan'},{w:'しろ',m:'kastil'},
+    {w:'とりい',m:'gerbang torii'},{w:'かいだん',m:'tangga'},{w:'げんかん',m:'pintu masuk'},{w:'ろうか',m:'koridor'},{w:'にほん',m:'Jepang'},
+    {w:'とうきょう',m:'Tokyo'},{w:'おさか',m:'Osaka'},{w:'きょうと',m:'Kyoto'},{w:'としょかん',m:'perpustakaan'},{w:'びじゅつかん',m:'museum seni'},
+  ]},
+  {id:'makanan',name:'Makanan',icon:'🍱',words:[
+    {w:'ごはん',m:'nasi/makan'},{w:'たまご',m:'telur'},{w:'さかな',m:'ikan'},{w:'にく',m:'daging'},{w:'やさい',m:'sayuran'},
+    {w:'りんご',m:'apel'},{w:'みかん',m:'jeruk mandarin'},{w:'もも',m:'persik'},{w:'なし',m:'pir'},{w:'いちご',m:'stroberi'},
+    {w:'すいか',m:'semangka'},{w:'おすし',m:'sushi'},{w:'うどん',m:'udon'},
+    {w:'そば',m:'soba'},{w:'おにぎり',m:'onigiri'},{w:'てんぷら',m:'tempura'},{w:'やきとり',m:'yakitori'},{w:'みそしる',m:'sup miso'},
+    {w:'おちゃ',m:'teh'},{w:'みず',m:'air'},{w:'ぎゅうにゅう',m:'susu sapi'},
+    {w:'おかし',m:'kue kering'},{w:'さとう',m:'gula'},{w:'しお',m:'garam'},{w:'しょうゆ',m:'kecap'},{w:'みそ',m:'pasta miso'},
+    {w:'こめ',m:'beras'},{w:'パン',m:'roti'},{w:'とうふ',m:'tahu'},{w:'なっとう',m:'natto'},
+  ]},
+  {id:'transport',name:'Transportasi',icon:'🚄',words:[
+    {w:'でんしゃ',m:'kereta listrik'},{w:'じてんしゃ',m:'sepeda'},{w:'くるま',m:'mobil'},
+    {w:'ひこうき',m:'pesawat'},{w:'ふね',m:'kapal'},{w:'ちかてつ',m:'kereta bawah tanah'},{w:'しんかんせん',m:'Shinkansen'},
+    {w:'みなと',m:'pelabuhan'},{w:'えき',m:'stasiun'},{w:'くうこう',m:'bandara'},
+    {w:'きっぷ',m:'tiket'},{w:'じこくひょう',m:'jadwal'},{w:'のりかえ',m:'ganti (kereta)'},{w:'はっしゃ',m:'keberangkatan'},{w:'とうちゃく',m:'kedatangan'},
+    {w:'いりぐち',m:'pintu masuk'},{w:'でぐち',m:'pintu keluar'},{w:'のりもの',m:'kendaraan'},{w:'うんてんし',m:'pengemudi'},
+    {w:'しゅっぱつ',m:'keberangkatan'},{w:'ちこく',m:'terlambat'},{w:'いそぐ',m:'terburu-buru'},{w:'のりおくれ',m:'ketinggalan'},
+  ]},
+  {id:'verb',name:'Kata Kerja',icon:'⚡',words:[
+    {w:'たべる',m:'makan'},{w:'のむ',m:'minum'},{w:'みる',m:'melihat'},{w:'きく',m:'mendengar'},{w:'いく',m:'pergi'},
+    {w:'くる',m:'datang'},{w:'かえる',m:'pulang'},{w:'ねる',m:'tidur'},{w:'おきる',m:'bangun'},{w:'はしる',m:'berlari'},
+    {w:'あるく',m:'berjalan'},{w:'よむ',m:'membaca'},{w:'かく',m:'menulis'},{w:'はなす',m:'berbicara'},{w:'かう',m:'membeli'},
+    {w:'うる',m:'menjual'},{w:'もつ',m:'membawa'},{w:'あげる',m:'memberi'},{w:'もらう',m:'menerima'},{w:'おくる',m:'mengirim'},
+    {w:'でかける',m:'pergi keluar'},{w:'はじまる',m:'dimulai'},{w:'おわる',m:'berakhir'},{w:'なる',m:'menjadi'},{w:'できる',m:'bisa'},
+    {w:'わかる',m:'mengerti'},{w:'おぼえる',m:'menghafal'},{w:'わすれる',m:'melupakan'},{w:'おしえる',m:'mengajar'},{w:'きめる',m:'memutuskan'},
+    {w:'あそぶ',m:'bermain'},{w:'はたらく',m:'bekerja'},{w:'まつ',m:'menunggu'},{w:'さがす',m:'mencari'},{w:'みつける',m:'menemukan'},
+    {w:'がんばる',m:'berusaha keras'},{w:'あきらめる',m:'menyerah'},{w:'つづける',m:'melanjutkan'},{w:'つくる',m:'membuat'},{w:'えらぶ',m:'memilih'},
+  ]}
+];
+
+// ======= STATE =======
+let state = {
+  mode: 'free',
+  selectedTheme: null,
+  score: 0,
+  timer: 60,
+  timerMax: 60,
+  streak: 0,
+  bestStreak: 0,
+  correctCount: 0,
+  sessionCount: 0,
+  currentWord: [],
+  wordsFormedThisGame: [],
+  allTimeHistory: [],
+  running: false,
+  timerInterval: null,
+  tensaiSession: [],
+  tensaiSessionIdx: 0,
+  usedInSession: [],
+  hintUsed: false,        // per game session
+};
+
+// ======= BUILD THEME GRID =======
+function buildThemeGrid() {
+  const grid = document.getElementById('theme-grid');
+  grid.innerHTML = '';
+  THEMES.forEach(th => {
+    const card = document.createElement('div');
+    card.className = 'theme-card';
+    card.id = 'tc-'+th.id;
+    card.innerHTML = `<div class="theme-icon">${th.icon}</div><div class="theme-name">${th.name}</div><div class="theme-count">${th.words.length} kata</div>`;
+    card.onclick = () => selectTheme(th.id, card);
+    grid.appendChild(card);
+  });
+}
+
+function selectTheme(id, card) {
+  document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  state.selectedTheme = id;
+  document.getElementById('start-tensai-btn').disabled = false;
+}
+
+// ======= SCREENS =======
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showModeSelect() {
+  buildThemeGrid();
+  state.selectedTheme = null;
+  document.getElementById('start-tensai-btn').disabled = true;
+  showScreen('mode-select');
+}
+
+// ======= BACK / CONFIRM =======
+function confirmBackToHome() {
+  if (!state.running) { showScreen('home'); return; }
+  document.getElementById('confirm-overlay').classList.add('show');
+  clearInterval(state.timerInterval); // pause
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('show');
+  // resume timer
+  if (state.running) startTimer();
+}
+
+function doBackToHome() {
+  document.getElementById('confirm-overlay').classList.remove('show');
+  clearInterval(state.timerInterval);
+  state.running = false;
+  showScreen('home');
+}
+
+// ======= GAME INIT =======
+function startFreePlay() {
+  state.mode = 'free';
+  initGame();
+}
+
+function startTensai() {
+  if (!state.selectedTheme) return;
+  state.mode = 'tensai';
+  buildTensaiSessions();
+  initGame();
+}
+
+function buildTensaiSessions() {
+  const theme = THEMES.find(t => t.id === state.selectedTheme);
+  const shuffled = [...theme.words].sort(() => Math.random() - .5);
+  state.tensaiSession = shuffled;
+  state.tensaiSessionIdx = 0;
+  state.usedInSession = [];
+}
+
+function initGame() {
+  clearInterval(state.timerInterval);
+  state.score = 0;
+  state.timer = 60;
+  state.timerMax = 60;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.correctCount = 0;
+  state.sessionCount = 0;
+  state.currentWord = [];
+  state.wordsFormedThisGame = [];
+  state.running = true;
+  state.hintUsed = false;
+
+  document.getElementById('score-display').textContent = '0';
+  document.getElementById('streak-badge').textContent = '🔥 0×';
+  document.getElementById('verify-result').textContent = '';
+  document.getElementById('verify-result').className = 'verify-result';
+
+  const isTensai = state.mode === 'tensai';
+  document.getElementById('btn-pass').style.display = isTensai ? 'block' : 'none';
+  document.getElementById('btn-hint').style.display = isTensai ? 'block' : 'none';
+  document.getElementById('session-info').style.display = isTensai ? 'block' : 'none';
+  updateHintButton();
+
+  showScreen('game');
+  buildPool();
+  updateTimer();
+  startTimer();
+
+  if (isTensai) loadTensaiSession();
+}
+
+// ======= TENSAI SESSIONS =======
+function loadTensaiSession() {
+  if (state.tensaiSessionIdx >= state.tensaiSession.length) {
+    state.tensaiSession = [...state.tensaiSession].sort(() => Math.random() - .5);
+    state.tensaiSessionIdx = 0;
+    state.usedInSession = [];
+  }
+  const target = state.tensaiSession[state.tensaiSessionIdx];
+  const targetChars = target.w.split('');
+  const count = 5 + Math.floor(Math.random() * 3);
+  const pool = [...targetChars];
+  const allH = ALL_HIRAGANA.filter(h => !targetChars.includes(h));
+  const shuffledAll = allH.sort(() => Math.random() - .5);
+  while (pool.length < count) pool.push(shuffledAll.pop() || 'あ');
+  pool.sort(() => Math.random() - .5);
+
+  const theme = THEMES.find(t => t.id === state.selectedTheme);
+  document.getElementById('session-info').innerHTML =
+    `Tema: <b>${theme.icon} ${theme.name}</b> | Sesi: <b>${state.tensaiSessionIdx + 1}/${state.tensaiSession.length}</b>`;
+
+  state.currentWord = [];
+  buildPoolFromChars(pool);
+  renderWord();
+}
+
+// ======= POOL BUILDING =======
+function buildPool() {
+  // Free mode: grouped by vowel
+  const pool = document.getElementById('hiragana-pool');
+  pool.innerHTML = '';
+  pool.classList.remove('flat-pool');
+
+  HIRAGANA_GROUPS.forEach(group => {
+    const row = document.createElement('div');
+    row.className = 'vowel-group';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'vowel-label';
+    lbl.textContent = group.label;
+    row.appendChild(lbl);
+
+    const chars = document.createElement('div');
+    chars.className = 'vowel-chars';
+    group.chars.forEach(h => {
+      const btn = document.createElement('button');
+      btn.className = 'hira-btn';
+      btn.textContent = h;
+      btn.dataset.char = h;
+      btn.onclick = () => addChar(h, btn);
+      chars.appendChild(btn);
+    });
+    row.appendChild(chars);
+    pool.appendChild(row);
+  });
+}
+
+function buildPoolFromChars(chars) {
+  const pool = document.getElementById('hiragana-pool');
+  pool.innerHTML = '';
+  pool.classList.add('flat-pool');
+  chars.forEach((h, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'hira-btn';
+    btn.textContent = h;
+    btn.dataset.char = h;
+    btn.dataset.idx = i;
+    btn.onclick = () => addCharIndexed(h, i, btn);
+    pool.appendChild(btn);
+  });
+  state.currentWord = [];
+  renderWord();
+}
+
+// ======= CHAR INTERACTION =======
+function addChar(h, btn) {
+  if (!state.running) return;
+  if (btn.classList.contains('used')) return;
+  btn.classList.add('used','in-word');
+  state.currentWord.push({ch:h, btn});
+  renderWord();
+}
+
+function addCharIndexed(h, idx, btn) {
+  if (!state.running) return;
+  if (btn.classList.contains('used')) return;
+  btn.classList.add('used','in-word');
+  state.currentWord.push({ch:h, idx, btn});
+  renderWord();
+}
+
+function renderWord() {
+  const el = document.getElementById('current-word');
+  el.innerHTML = '';
+  if (state.currentWord.length === 0) {
+    const ph = document.createElement('div');
+    ph.style.cssText = 'color:var(--text2);font-size:14px;letter-spacing:2px;font-family:Fredoka One';
+    ph.textContent = 'Klik huruf di bawah...';
+    el.appendChild(ph);
+    return;
+  }
+  state.currentWord.forEach((item, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'slot filled';
+    slot.textContent = item.ch;
+    slot.onclick = () => removeChar(i);
+    el.appendChild(slot);
+  });
+}
+
+function removeChar(idx) {
+  if (!state.running) return;
+  const item = state.currentWord[idx];
+  if (item.btn) item.btn.classList.remove('used','in-word');
+  state.currentWord.splice(idx, 1);
+  renderWord();
+}
+
+function clearWord() {
+  state.currentWord.forEach(item => {
+    if (item.btn) item.btn.classList.remove('used','in-word');
+  });
+  state.currentWord = [];
+  renderWord();
+  document.getElementById('verify-result').textContent = '';
+}
+
+// ======= HINT =======
+function updateHintButton() {
+  const btn = document.getElementById('btn-hint');
+  if (!btn) return;
+  btn.disabled = state.hintUsed;
+  btn.textContent = state.hintUsed ? '💡 Hint (sudah dipakai)' : '💡 Hint (-3 detik)';
+}
+
+function useHint() {
+  if (!state.running || state.mode !== 'tensai') return;
+  if (state.hintUsed) return;
+
+  const target = state.tensaiSession[state.tensaiSessionIdx];
+  const firstChar = target.w[0];
+
+  // highlight the first char button in the pool
+  const poolBtns = document.querySelectorAll('#hiragana-pool .hira-btn');
+  poolBtns.forEach(btn => {
+    if (btn.textContent === firstChar && !btn.classList.contains('used')) {
+      btn.classList.add('hint-revealed');
+    }
+  });
+
+  state.timer = Math.max(1, state.timer - 3);
+  state.hintUsed = true;
+  updateHintButton();
+  updateTimer();
+  showVerify(`💡 Huruf pertama: ${firstChar} (-3 detik)`, false);
+}
+
+// ======= VERIFY =======
+function submitWord() {
+  if (!state.running || state.currentWord.length < 2) {
+    showVerify('❌ Minimal 2 huruf!', false);
+    return;
+  }
+  const word = state.currentWord.map(i => i.ch).join('');
+
+  let found = null;
+  if (state.mode === 'tensai') {
+    const target = state.tensaiSession[state.tensaiSessionIdx];
+    if (word === target.w) found = target;
+  } else {
+    found = WORD_DB.free.find(w => w.w === word);
+  }
+
+  if (found) {
+    onCorrect(found);
+  } else {
+    onWrong();
+  }
+}
+
+function onCorrect(wordObj) {
+  state.streak++;
+  if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  state.correctCount++;
+  const pts = wordObj.w.length * 10 + state.streak * 5;
+  state.score += pts;
+  state.timer = Math.min(state.timer + 5, state.timerMax + 30);
+  state.wordsFormedThisGame.push(wordObj);
+  state.allTimeHistory.unshift(wordObj);
+  if (state.allTimeHistory.length > 50) state.allTimeHistory.pop();
+
+  document.getElementById('score-display').textContent = state.score;
+  document.getElementById('streak-badge').textContent = `🔥 ${state.streak}×`;
+  showVerify(`✓ ${wordObj.m} | +${pts}pt`, true);
+  document.querySelectorAll('#current-word .slot').forEach(s => s.classList.add('correct-anim'));
+
+  if (state.streak >= 3) showCombo(`${state.streak}× COMBO! 🔥`);
+  showToast('+' + pts);
+  updateHeaderStats();
+
+  if (state.mode === 'tensai') {
+    state.tensaiSessionIdx++;
+    state.sessionCount++;
+    state.hintUsed = false;
+    updateHintButton();
+    setTimeout(() => {
+      clearWord();
+      loadTensaiSession();
+      document.getElementById('verify-result').textContent = '';
+    }, 800);
+  } else {
+    setTimeout(() => clearWord(), 600);
+  }
+}
+
+function onWrong() {
+  state.streak = 0;
+  document.getElementById('streak-badge').textContent = '🔥 0×';
+  showVerify('✗ Kata tidak ditemukan', false);
+  document.querySelectorAll('#current-word .slot').forEach(s => {
+    s.classList.add('wrong-anim');
+    setTimeout(() => s.classList.remove('wrong-anim'), 350);
+  });
+}
+
+function passSession() {
+  if (!state.running || state.mode !== 'tensai') return;
+  state.timer = Math.max(1, state.timer - 5);
+  state.streak = 0;
+  document.getElementById('streak-badge').textContent = '🔥 0×';
+  showVerify('⏭ Dilewati (-5 detik)', false);
+  state.tensaiSessionIdx++;
+  state.hintUsed = false;
+  updateHintButton();
+  setTimeout(() => {
+    clearWord();
+    loadTensaiSession();
+    document.getElementById('verify-result').textContent = '';
+  }, 500);
+}
+
+// ======= TIMER =======
+function startTimer() {
+  state.timerInterval = setInterval(() => {
+    state.timer--;
+    updateTimer();
+    if (state.timer <= 0) endGame();
+  }, 1000);
+}
+
+function updateTimer() {
+  const t = Math.max(0, state.timer);
+  document.getElementById('timer-num').textContent = t;
+  const pct = Math.min(100, (t / 60) * 100);
+  const bar = document.getElementById('timer-bar');
+  bar.style.width = pct + '%';
+  if (pct < 25) bar.style.background = 'var(--wrong)';
+  else if (pct < 50) bar.style.background = 'var(--accent3)';
+  else bar.style.background = 'linear-gradient(90deg,var(--accent2),var(--accent))';
+}
+
+// ======= END GAME =======
+function endGame() {
+  clearInterval(state.timerInterval);
+  state.running = false;
+  updateHeaderStats();
+
+  if (state.score > parseInt(localStorage.getItem('emoji-best') || '0')) {
+    localStorage.setItem('emoji-best', state.score);
+  }
+
+  document.getElementById('result-title').textContent =
+    state.correctCount >= 10 ? '天才！ TENSAI！' :
+    state.correctCount >= 5  ? 'すごい！ SUGOI！' : 'ゲームオーバー！';
+  document.getElementById('result-score-big').textContent = state.score;
+  document.getElementById('rs-correct').textContent = state.correctCount;
+  document.getElementById('rs-streak').textContent = state.bestStreak;
+  document.getElementById('rs-session').textContent = state.sessionCount;
+
+  const wl = document.getElementById('result-words-list');
+  wl.innerHTML = '';
+  if (state.wordsFormedThisGame.length === 0) {
+    wl.innerHTML = '<span style="color:var(--text2);font-size:13px">Belum ada kata terbentuk</span>';
+  } else {
+    state.wordsFormedThisGame.forEach(w => {
+      const el = document.createElement('div');
+      el.className = 'history-word';
+      el.innerHTML = `<span class="jp">${w.w}</span><span class="meaning">${w.m}</span>`;
+      wl.appendChild(el);
+    });
+  }
+  updateHomeHistory();
+  showScreen('result');
+}
+
+function playAgain() {
+  if (state.mode === 'tensai') buildTensaiSessions();
+  initGame();
+}
+
+// ======= UI HELPERS =======
+function showVerify(msg, ok) {
+  const el = document.getElementById('verify-result');
+  el.textContent = msg;
+  el.className = 'verify-result ' + (ok ? 'ok' : 'fail');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show';
+  setTimeout(() => t.className = 'toast', 900);
+}
+
+function showCombo(msg) {
+  const c = document.getElementById('combo-burst');
+  c.textContent = msg;
+  c.className = 'combo-burst';
+  void c.offsetWidth;
+  c.className = 'combo-burst show';
+}
+
+function updateHeaderStats() {
+  const best = Math.max(state.score, parseInt(localStorage.getItem('emoji-best') || '0'));
+  document.getElementById('hdr-best').textContent = best;
+  document.getElementById('hdr-total').textContent = state.allTimeHistory.length;
+}
+
+function updateHomeHistory() {
+  const el = document.getElementById('home-history-list');
+  el.innerHTML = '';
+  if (state.allTimeHistory.length === 0) {
+    el.innerHTML = '<span style="color:var(--text2);font-size:13px">Belum ada kata. Mulai bermain!</span>';
+    return;
+  }
+  state.allTimeHistory.slice(0, 30).forEach(w => {
+    const div = document.createElement('div');
+    div.className = 'history-word';
+    div.innerHTML = `<span class="jp">${w.w}</span><span class="meaning">${w.m}</span>`;
+    el.appendChild(div);
+  });
+}
+
+// ======= KEYBOARD =======
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitWord();
+  if (e.key === 'Escape' || e.key === 'Backspace') {
+    if (state.currentWord.length) removeChar(state.currentWord.length - 1);
+  }
+  if (e.key === ' ' && state.mode === 'tensai') { e.preventDefault(); passSession(); }
+  if (e.key === 'h' && state.mode === 'tensai') useHint();
+});
+
+// ======= INIT =======
+updateHeaderStats();
+updateHomeHistory();
+</script>
+</body>
+</html>
